@@ -744,8 +744,8 @@ footer{border-top-color:var(--rule)}
 @media (prefers-reduced-motion:reduce){.tube,.cone,.photo.scanning::after{animation:none}}
 
 /* ======================================================================
-   HOME: FOUR LEVELS DOWN. A fixed 3D scene (descent.js) under four passages of text.
-   Roof (scan), Ramp (point and shoot), Parts (what you get), Garage (plan a build).
+   HOME: INSIDE THE SHOP. A fixed 3D scene (descent.js) under four passages of text.
+   Bay (scan), Bench (point and shoot), Parts wall (what you get), Lift (plan a build).
    ====================================================================== */
 .scene{display:none}
 body.gl.on-home{background:transparent}
@@ -764,7 +764,7 @@ body.gl .stage{padding-top:0;overflow:visible}
   background:linear-gradient(180deg,#fff7e8 0%,#f4e3c4 45%,#9c8461 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.05em}
 #home .lvl-in h2 span{display:block}
 #home .lvl-in .row .fine{color:var(--text-3)}
-body.gl #home .lvl{position:relative;height:165svh}
+body.gl #home .lvl{position:relative;height:150svh}
 body.gl #home .lvl:first-of-type{height:150svh}
 body.gl #home .lvl:nth-of-type(4){height:118svh}
 body.gl #home .lvl-in{position:sticky;top:0;min-height:100svh;justify-content:flex-end;
@@ -779,7 +779,8 @@ body.gl .after,body.gl.on-home footer{position:relative;background:var(--floor);
 /* the level index, timeline, tour and sound: pinned to the bottom of the home view */
 .dchrome{display:none}
 body.gl.on-home .dchrome{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;flex-direction:column;gap:8px;
-  padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+  padding:28px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;
+  background:linear-gradient(to top,rgba(10,9,8,.97) 0%,rgba(10,9,8,.92) 62%,rgba(10,9,8,0) 100%)}
 .dchrome.away{transform:translateY(110%);opacity:0;pointer-events:none}
 .d-index{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
 .d-index button{appearance:none;border:0;background:none;cursor:pointer;padding:6px 0;display:flex;align-items:baseline;justify-content:center;gap:6px;
@@ -855,8 +856,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <input id="pick" type="file" accept="image/*" hidden>
 
   <!-- Home: one job, take a photo -->
-  <!-- Home: a descent through four levels of a night car park. The 3D scene (descent.js) sits behind the text;
-       scroll or swipe moves the camera, or take the one-minute tour. Without WebGL it is a plain page. -->
+  <!-- Home: a walk through a mechanic's shop at night. The 3D scene (descent.js) sits behind the text:
+       the bay, the bench, the parts wall, the lift. Scroll or swipe moves the camera, or take the one-minute tour.
+       Without WebGL it is a plain page. -->
   <main id="home">
     <canvas id="sceneCanvas" class="scene" aria-hidden="true"></canvas>
 
@@ -876,7 +878,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
         <p class="fine drop-hint">You can also drag a photo onto this page, or paste one.</p>
         <p class="fine" id="freeLine" hidden></p>
-        <p class="fine gl-only">Scroll down four levels to see how it works, or <button class="textbtn" type="button" id="dTourStart">take the one-minute tour</button>.</p>
+        <p class="fine gl-only">Scroll through the shop to see how it works, or <button class="textbtn" type="button" id="dTourStart">take the one-minute tour</button>.</p>
       </div>
     </section>
 
@@ -899,7 +901,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="lvl-in">
         <h2 id="cmTitle"><span>Plan the</span> <span>next one.</span></h2>
         <p class="lede">Tell the build guide your car and what you&rsquo;re after. It picks parts that fit, adds up the cost, and puts your build in 3D.</p>
-        <div class="row"><button class="btn light" id="cmStart" type="button">Start planning</button><span class="fine gl-only">Tap the water.</span></div>
+        <div class="row"><button class="btn light" id="cmStart" type="button">Start planning</button></div>
       </div>
     </section>
 
@@ -940,10 +942,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <div class="dchrome" id="descentChrome">
       <nav class="d-index" id="dIndex" aria-label="Levels">
-        <button type="button" aria-current="step"><i>01</i>Roof</button>
-        <button type="button" aria-current="false"><i>02</i>Ramp</button>
+        <button type="button" aria-current="step"><i>01</i>Bay</button>
+        <button type="button" aria-current="false"><i>02</i>Bench</button>
         <button type="button" aria-current="false"><i>03</i>Parts</button>
-        <button type="button" aria-current="false"><i>04</i>Garage</button>
+        <button type="button" aria-current="false"><i>04</i>Lift</button>
       </nav>
       <div class="d-row">
         <div class="d-track" id="dTrack" role="slider" tabindex="0" aria-label="How far down" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="d-fill" id="dFill"></span></div>
