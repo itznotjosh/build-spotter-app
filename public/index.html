@@ -585,7 +585,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{border-radius:6p
   clip-path:polygon(31% 0,69% 0,100% 100%,0 100%);animation:fill 1.4s steps(1,end) .15s both}
 @keyframes strike{0%{opacity:0}8%{opacity:1}12%{opacity:.15}20%{opacity:1}26%{opacity:.4}34%,100%{opacity:1}}
 @keyframes fill{0%{opacity:0}8%{opacity:1}12%{opacity:.1}20%{opacity:1}26%{opacity:.3}34%,100%{opacity:1}}
-.hero h1{position:relative;z-index:1;margin:0;font-weight:900;font-stretch:62%;font-size:min(22.4vw,150px);line-height:.8;white-space:nowrap;word-spacing:.07em;letter-spacing:-.012em;text-transform:uppercase;text-wrap:initial;
+.hero h1{position:relative;z-index:1;margin:0 0 6px;font-weight:900;font-stretch:62%;font-size:min(22.4vw,150px);line-height:.8;white-space:nowrap;word-spacing:.07em;letter-spacing:-.012em;text-transform:uppercase;text-wrap:initial;
   background:linear-gradient(180deg,#fff7e8 0%,#f4e3c4 38%,#8a7556 78%,#3a3127 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
 .hero h1 span{display:block}
 .car{position:relative;z-index:2;display:block;width:min(94%,470px);margin:-19% auto 0;filter:drop-shadow(0 18px 24px rgba(0,0,0,.8))}
@@ -677,25 +677,17 @@ details.more{border-radius:8px}
 
 /* ---------- bottom tab bar on phones (thumb reach), slim tabs on wide screens ---------- */
 .tabs button svg{display:none}
-@media (max-width:979px){
-  :root{--nav:62px}
-  body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px))}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:0 0 env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:1fr 1fr;gap:0;border:0;border-top:1px solid var(--rule-2);
-    background:rgba(10,9,8,.9);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
-  .tabs button{margin:0;height:var(--nav);padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    font-weight:800;font-stretch:125%;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
-  .tabs button svg{display:block}
-  .tabs button[aria-current="page"]{color:var(--text)}
-  .tabs button[aria-current="page"] svg{color:var(--lamp);filter:drop-shadow(0 0 6px var(--glow))}
-  .tabs button[aria-current="page"]::after{left:34%;right:34%;top:-1px;bottom:auto;height:2px;border-radius:0 0 2px 2px;box-shadow:0 0 10px var(--glow)}
-  .dock,.composer{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px));padding-bottom:12px}
-  .toast{bottom:calc(var(--nav) + 84px + env(safe-area-inset-bottom,0px))}
-}
-@media (min-width:980px){
-  .tabs{border-bottom:1px solid var(--rule)}
-  .tabs button{font-weight:800;font-stretch:125%;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;padding:14px 2px 13px;margin-right:26px}
-  .tabs button[aria-current="page"]::after{height:2px;box-shadow:0 0 10px var(--glow)}
-}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0 10px;padding:4px;border:1px solid var(--rule-2);border-radius:9px;background:var(--bench)}
+.tabs button{margin:0;min-height:46px;padding:0 10px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:9px;
+  font-weight:800;font-stretch:125%;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3)}
+.tabs button svg{display:block;flex:none}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-current="page"]{background:var(--bench-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--rule-2)}
+.tabs button[aria-current="page"] svg{color:var(--lamp);filter:drop-shadow(0 0 6px var(--glow))}
+.tabs button[aria-current="page"]::after{display:none}
+.tabs button{white-space:nowrap}
+@media (max-width:420px){.tabs button{font-size:11px;letter-spacing:.07em;gap:7px;padding:0 6px}}
+@media (min-width:980px){.tabs{max-width:440px;margin-top:4px}}
 
 /* ---------- creative mode ---------- */
 .cm-tag{display:none}
@@ -746,8 +738,8 @@ footer{border-top-color:var(--rule)}
   #home .hero h1{font-size:118px}
   .hero h1 span{white-space:nowrap}
   .stage{margin:0;padding-inline:0;padding-top:64px}
+  #home{display:block;max-width:620px}
   #home .cta{max-width:380px}
-  .car{width:min(84%,440px);margin-top:-62px}
 }
 @media (prefers-reduced-motion:reduce){.tube,.cone,.photo.scanning::after{animation:none}}
 </style>
@@ -803,29 +795,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="stage">
           <span class="tube" aria-hidden="true"></span><span class="cone" aria-hidden="true"></span>
           <h1><span>What&rsquo;s on</span> <span>that car?</span></h1>
-          <svg class="car" viewBox="0 0 400 190" aria-hidden="true">
-          <defs>
-            <linearGradient id="bsBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d0c"/><stop offset=".28" stop-color="#120d07"/><stop offset=".6" stop-color="#070605"/><stop offset="1" stop-color="#030302"/></linearGradient>
-            <linearGradient id="bsGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a14"/><stop offset=".5" stop-color="#0d0a07"/><stop offset="1" stop-color="#050403"/></linearGradient>
-            <linearGradient id="bsLamp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6e2"/><stop offset=".7" stop-color="#ffe3a6"/><stop offset="1" stop-color="#ffb13a"/></linearGradient>
-            <radialGradient id="bsFloor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffab1f" stop-opacity=".34"/><stop offset="1" stop-color="#ffab1f" stop-opacity="0"/></radialGradient>
-            <filter id="bsGlow" x="-40%" y="-200%" width="180%" height="500%"><feGaussianBlur stdDeviation="3.2"/></filter>
-          </defs>
-          <ellipse cx="200" cy="178" rx="196" ry="10" fill="url(#bsFloor)"/>
-          <rect x="36" y="140" width="52" height="40" rx="7" fill="#020202"/><rect x="312" y="140" width="52" height="40" rx="7" fill="#020202"/>
-          <path d="M138 38C162 31 238 31 262 38L300 80C330 82 351 88 362 98C372 107 377 121 375 137L373 156C373 160 370 163 365 163H35C30 163 27 160 27 156L25 137C23 121 28 107 38 98C49 88 70 82 100 80Z" fill="url(#bsBody)"/>
-          <path d="M145 45C166 40 234 40 255 45L287 78C250 74 150 74 113 78Z" fill="url(#bsGlass)"/>
-          <path d="M99 80L80 73C76 72 73 76 75 79L80 86C86 86 93 84 99 82ZM301 80L320 73C324 72 327 76 325 79L320 86C314 86 307 84 301 82Z" fill="#060504"/>
-          <path d="M128 130H272L284 152H116Z" fill="#020202" stroke="rgba(255,171,31,.14)"/>
-          <path d="M136 141H264" stroke="rgba(255,171,31,.12)" stroke-width="1"/>
-          <g filter="url(#bsGlow)" opacity=".95"><path d="M54 106C80 102 122 105 154 115L150 122C120 115 82 112 52 114Z" fill="#ffb13a"/><path d="M346 106C320 102 278 105 246 115L250 122C280 115 318 112 348 114Z" fill="#ffb13a"/></g>
-          <path d="M54 106C80 102 122 105 154 115L150 122C120 115 82 112 52 114Z" fill="url(#bsLamp)"/>
-          <path d="M346 106C320 102 278 105 246 115L250 122C280 115 318 112 348 114Z" fill="url(#bsLamp)"/>
-          <path d="M138 38C162 31 238 31 262 38" fill="none" stroke="#ffcf7a" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
-          <path d="M38 98C49 88 70 82 100 80C150 76 250 76 300 80C330 82 351 88 362 98" fill="none" stroke="#ffb13a" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
-          <path d="M146 46C168 41 232 41 254 46" fill="none" stroke="#ffd896" stroke-width="1" opacity=".35"/>
-        </svg>
-          <span class="floor" aria-hidden="true"></span>
         </div>
         <p class="lede">Point your camera at any car or part. Get <b>the exact car</b>, <b>every part you can see</b>, and where to buy each one.</p>
         <div class="cta">
@@ -878,14 +847,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="recent" id="recent"></div>
       </section>
     </div>
-
-    <section class="sec example" aria-labelledby="exTitle">
-      <div class="sec-head">
-        <h2 id="exTitle">A real scan</h2>
-        <p class="note">One photo from a local meet, and everything Build Spotter pulled out of it.</p>
-      </div>
-      <div id="exampleBox"></div>
-    </section>
   </main>
 
   <!-- Scan: the photo, then its show card and parts -->
@@ -2388,7 +2349,7 @@ $("gTurn").onclick=()=>{const g=G(),v=selVersion();const m=v?.status==="done"?v:
 $("gSpin").onclick=()=>{if(!V.ctl)return;V.ctl.autoRotate=!V.ctl.autoRotate;$("gSpin").setAttribute("aria-pressed",V.ctl.autoRotate)};
 
 /* ---------- boot ---------- */
-renderExample();drawRecent();
+drawRecent();
 (async()=>{
   if(window.claude){                                  // inside Claude: use the viewer’s Claude
     let s=null;try{s=await window.claude.use("sample")}catch{}
