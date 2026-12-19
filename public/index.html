@@ -742,6 +742,72 @@ footer{border-top-color:var(--rule)}
   #home .cta{max-width:380px}
 }
 @media (prefers-reduced-motion:reduce){.tube,.cone,.photo.scanning::after{animation:none}}
+
+/* ======================================================================
+   HOME: FOUR LEVELS DOWN. A fixed 3D scene (descent.js) under four passages of text.
+   Roof (scan), Ramp (point and shoot), Parts (what you get), Garage (plan a build).
+   ====================================================================== */
+.scene{display:none}
+body.gl.on-home{background:transparent}
+body.gl .scene{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+body.gl.on-home::after{content:"";position:fixed;left:0;right:0;bottom:0;height:62vh;z-index:-1;pointer-events:none;
+  background:linear-gradient(to top,rgba(10,9,8,.92) 0%,rgba(10,9,8,.72) 38%,rgba(10,9,8,0) 100%)}
+body.gl.on-home::before{content:"";position:fixed;left:0;right:0;top:0;height:22vh;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(10,9,8,.7),rgba(10,9,8,0))}
+.gl-only{display:none}
+body.gl .gl-only{display:inline}
+body.gl p.gl-only{display:block}
+body.gl .tube,body.gl .cone{display:none}
+body.gl .stage{padding-top:0;overflow:visible}
+
+#home .lvl-in{display:flex;flex-direction:column;gap:14px;padding:28px 0 40px}
+#home .lvl-in h2{margin:0;font-weight:900;font-stretch:62%;font-size:min(19vw,104px);line-height:.82;letter-spacing:0;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff7e8 0%,#f4e3c4 45%,#9c8461 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.05em}
+#home .lvl-in h2 span{display:block}
+#home .lvl-in .row .fine{color:var(--text-3)}
+body.gl #home .lvl{position:relative;height:165svh}
+body.gl #home .lvl:first-of-type{height:150svh}
+body.gl #home .lvl:nth-of-type(4){height:118svh}
+body.gl #home .lvl-in{position:sticky;top:0;min-height:100svh;justify-content:flex-end;
+  padding:84px 0 calc(126px + env(safe-area-inset-bottom,0px));opacity:var(--on,1);transition:opacity .2s linear}
+body.gl #home .lvl:first-of-type .lvl-in{min-height:calc(100svh - 128px);top:0}
+body.gl #home .lvl-in .lede{color:#cfc8bc;text-shadow:0 1px 18px rgba(0,0,0,.6)}
+body.gl #home .lvl-in .lede b{color:var(--text)}
+body.gl .after,body.gl.on-home footer{position:relative;background:var(--floor);box-shadow:0 0 0 100vmax var(--floor);clip-path:inset(0 -100vmax)}
+.after{padding-top:8px}
+.after:empty{display:none}
+
+/* the level index, timeline, tour and sound: pinned to the bottom of the home view */
+.dchrome{display:none}
+body.gl.on-home .dchrome{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;flex-direction:column;gap:8px;
+  padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.dchrome.away{transform:translateY(110%);opacity:0;pointer-events:none}
+.d-index{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.d-index button{appearance:none;border:0;background:none;cursor:pointer;padding:6px 0;display:flex;align-items:baseline;justify-content:center;gap:6px;
+  font-weight:800;font-stretch:125%;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);transition:color .3s}
+.d-index button i{font-style:normal;font-stretch:62%;font-weight:900;font-size:15px;letter-spacing:0;color:var(--text-3)}
+.d-index button[aria-current="step"]{color:var(--text)}
+.d-index button[aria-current="step"] i{color:var(--lamp);text-shadow:0 0 10px var(--glow)}
+.d-index button:hover{color:var(--text)}
+.d-row{display:flex;align-items:center;gap:12px}
+.d-track{position:relative;flex:1;height:26px;cursor:pointer;touch-action:none}
+.d-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(255,236,210,.18);border-radius:2px}
+.d-fill{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--lamp);box-shadow:0 0 10px var(--glow);transform-origin:0 50%;transform:scaleX(0);border-radius:2px}
+.d-track:focus-visible{outline-offset:2px}
+.d-pill{appearance:none;flex:none;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.d-pill[aria-pressed="true"]{background:var(--lamp);color:var(--lamp-ink);box-shadow:0 0 18px -4px var(--glow)}
+.d-sound{appearance:none;flex:none;background:none;border:0;padding:6px 2px;color:var(--text-2);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2);cursor:pointer}
+.d-sound[aria-pressed="true"]{color:var(--text);text-decoration-color:var(--lamp)}
+@media (min-width:980px){
+  body.gl.on-home .dchrome{flex-direction:row;align-items:center;gap:28px;padding:16px 40px 20px}
+  .d-index{order:2;display:flex;gap:22px}
+  .d-row{display:contents}
+  .d-track{order:1;flex:0 0 220px}
+  .d-pill{order:3;margin-left:auto}
+  .d-sound{order:4}
+  body.gl #home .lvl-in{padding-bottom:110px;max-width:540px}
+  #home .lvl-in h2{font-size:100px}
+}
+@media (prefers-reduced-motion:reduce){body.gl #home .lvl-in{transition:none}.dchrome{transition:none}}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -752,7 +818,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script>function gtag(){dataLayer.push(arguments);}</script>
 <!-- End Google Tag Manager -->
 </head>
-<body>
+<body class="on-home">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MLZ9KQ4F" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -789,12 +855,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <input id="pick" type="file" accept="image/*" hidden>
 
   <!-- Home: one job, take a photo -->
+  <!-- Home: a descent through four levels of a night car park. The 3D scene (descent.js) sits behind the text;
+       scroll or swipe moves the camera, or take the one-minute tour. Without WebGL it is a plain page. -->
   <main id="home">
-    <div class="left">
-      <section class="hero droptarget">
+    <canvas id="sceneCanvas" class="scene" aria-hidden="true"></canvas>
+
+    <section class="lvl" aria-labelledby="lv0">
+      <div class="lvl-in hero droptarget">
         <div class="stage">
           <span class="tube" aria-hidden="true"></span><span class="cone" aria-hidden="true"></span>
-          <h1><span>What&rsquo;s on</span> <span>that car?</span></h1>
+          <h1 id="lv0"><span>What&rsquo;s on</span> <span>that car?</span></h1>
         </div>
         <p class="lede">Point your camera at any car or part. Get <b>the exact car</b>, <b>every part you can see</b>, and where to buy each one.</p>
         <div class="cta">
@@ -806,14 +876,34 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
         <p class="fine drop-hint">You can also drag a photo onto this page, or paste one.</p>
         <p class="fine" id="freeLine" hidden></p>
-      </section>
+        <p class="fine gl-only">Scroll down four levels to see how it works, or <button class="textbtn" type="button" id="dTourStart">take the one-minute tour</button>.</p>
+      </div>
+    </section>
 
-      <section class="cm-entry" aria-labelledby="cmTitle">
-        <h2 id="cmTitle">Plan a build</h2>
-        <button class="btn light" id="cmStart" type="button">Start</button>
-        <p class="note">Tell the build guide your car and what you're after. It asks what it needs, then picks parts that fit, with prices and links.</p>
-      </section>
+    <section class="lvl" aria-labelledby="lv1">
+      <div class="lvl-in">
+        <h2 id="lv1"><span>Point.</span> <span>Shoot.</span></h2>
+        <p class="lede">At a meet, in traffic, or a part on a shelf. One photo, and Build Spotter names the car: year, make, model and trim.</p>
+        <div class="row"><label class="btn primary" for="cam" tabindex="0">Scan a car</label></div>
+      </div>
+    </section>
 
+    <section class="lvl" aria-labelledby="lv2">
+      <div class="lvl-in">
+        <h2 id="lv2"><span>Every part,</span> <span>named.</span></h2>
+        <p class="lede">Wheels with size and offset, coilovers and drop, brakes, aero and lights. Each one marked for how sure the scan is, with links to buy it and check it fits.</p>
+      </div>
+    </section>
+
+    <section class="lvl" aria-labelledby="cmTitle">
+      <div class="lvl-in">
+        <h2 id="cmTitle"><span>Plan the</span> <span>next one.</span></h2>
+        <p class="lede">Tell the build guide your car and what you&rsquo;re after. It picks parts that fit, adds up the cost, and puts your build in 3D.</p>
+        <div class="row"><button class="btn light" id="cmStart" type="button">Start planning</button><span class="fine gl-only">Tap the water.</span></div>
+      </div>
+    </section>
+
+    <div class="after">
       <form class="panel" id="accessForm" hidden>
         <h2>Enter your access code</h2>
         <p class="note" id="accessMsg">This app needs an access code. You only enter it once on this device.</p>
@@ -846,6 +936,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="sec-head"><h2>Your recent scans</h2></div>
         <div class="recent" id="recent"></div>
       </section>
+    </div>
+
+    <div class="dchrome" id="descentChrome">
+      <nav class="d-index" id="dIndex" aria-label="Levels">
+        <button type="button" aria-current="step"><i>01</i>Roof</button>
+        <button type="button" aria-current="false"><i>02</i>Ramp</button>
+        <button type="button" aria-current="false"><i>03</i>Parts</button>
+        <button type="button" aria-current="false"><i>04</i>Garage</button>
+      </nav>
+      <div class="d-row">
+        <div class="d-track" id="dTrack" role="slider" tabindex="0" aria-label="How far down" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="d-fill" id="dFill"></span></div>
+        <button class="d-pill" id="dTour" type="button" aria-pressed="false">Take the tour</button>
+        <button class="d-sound" id="dSound" type="button" aria-pressed="false">Sound off</button>
+      </div>
     </div>
   </main>
 
@@ -1178,6 +1282,8 @@ function show(view){
   if(view==="build")$("tabCreative").setAttribute("aria-current","page");else $("tabScan").setAttribute("aria-current","page");
   const h=view==="build"?"#creative":"";if(location.hash!==h)history.replaceState(null,"",location.pathname+location.search+h);
   window.scrollTo(0,0);
+  document.body.classList.toggle("on-home",view==="home");
+  dispatchEvent(new CustomEvent("bs:view",{detail:view}));
 }
 $("brand").onclick=()=>{state.ctl?.abort();show("home");drawRecent()};
 
@@ -2377,6 +2483,7 @@ drawRecent();
   if(needsScan())analyze();
 })();
 </script>
+<script type="module" src="descent.js"></script>
 
 </body>
 </html>
