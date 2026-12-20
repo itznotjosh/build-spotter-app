@@ -768,9 +768,10 @@ body.gl .stage{padding-top:0;overflow:visible}
 html.snap{scroll-snap-type:y mandatory}
 html.snap footer{scroll-snap-align:end}
 body.gl #home .lvl{position:relative;height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
-body.gl #home .lvl:first-of-type{height:calc(100svh - var(--hdr,128px));scroll-margin-top:100vh}   /* its stop is the very top, header included */
+body.gl #home .lvl:first-of-type{height:calc(100svh - var(--hdr,128px));scroll-margin-top:100vh}
+body.gl #home .lvl:first-of-type .lvl-in{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}   /* its stop is the very top, header included */
 body.gl #home .lvl-in{position:relative;height:100%;min-height:0;justify-content:flex-end;
-  padding:84px 0 calc(126px + env(safe-area-inset-bottom,0px));opacity:var(--on,1);transition:opacity .25s linear}
+  padding:84px 0 calc(104px + env(safe-area-inset-bottom,0px));opacity:var(--on,1);transition:opacity .25s linear}
 body.gl #home .lvl-in .lede{color:#cfc8bc;text-shadow:0 1px 18px rgba(0,0,0,.6)}
 body.gl #home .lvl-in .lede b{color:var(--text)}
 body.gl .after,body.gl.on-home footer{position:relative;background:var(--floor);box-shadow:0 0 0 100vmax var(--floor);clip-path:inset(0 -100vmax)}
@@ -782,7 +783,7 @@ body.gl .after,body.gl.on-home footer{position:relative;background:var(--floor);
 body.gl.on-home .dchrome{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;flex-direction:column;gap:8px;
   padding:28px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;
   background:linear-gradient(to top,rgba(10,9,8,.97) 0%,rgba(10,9,8,.92) 62%,rgba(10,9,8,0) 100%)}
-.dchrome.away{transform:translateY(110%);opacity:0;pointer-events:none}
+.dchrome.away,.dchrome.opening{transform:translateY(110%);opacity:0;pointer-events:none}
 .d-index{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
 .d-index button{appearance:none;border:0;background:none;cursor:pointer;padding:6px 0;display:flex;align-items:baseline;justify-content:center;gap:6px;
   font-weight:800;font-stretch:125%;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);transition:color .3s}
@@ -795,17 +796,11 @@ body.gl.on-home .dchrome{display:flex;position:fixed;left:0;right:0;bottom:0;z-i
 .d-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(255,236,210,.18);border-radius:2px}
 .d-fill{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--lamp);box-shadow:0 0 10px var(--glow);transform-origin:0 50%;transform:scaleX(0);border-radius:2px}
 .d-track:focus-visible{outline-offset:2px}
-.d-pill{appearance:none;flex:none;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--paper);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
-.d-pill[aria-pressed="true"]{background:var(--lamp);color:var(--lamp-ink);box-shadow:0 0 18px -4px var(--glow)}
-.d-sound{appearance:none;flex:none;background:none;border:0;padding:6px 2px;color:var(--text-2);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2);cursor:pointer}
-.d-sound[aria-pressed="true"]{color:var(--text);text-decoration-color:var(--lamp)}
 @media (min-width:980px){
   body.gl.on-home .dchrome{flex-direction:row;align-items:center;gap:28px;padding:16px 40px 20px}
   .d-index{order:2;display:flex;gap:22px}
   .d-row{display:contents}
   .d-track{order:1;flex:0 0 220px}
-  .d-pill{order:3;margin-left:auto}
-  .d-sound{order:4}
   body.gl #home .lvl-in{padding-bottom:110px;max-width:540px}
   #home .lvl-in h2{font-size:100px}
 }
@@ -879,7 +874,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
         <p class="fine drop-hint">You can also drag a photo onto this page, or paste one.</p>
         <p class="fine" id="freeLine" hidden></p>
-        <p class="fine gl-only">Scroll through the shop to see how it works, or <button class="textbtn" type="button" id="dTourStart">take the one-minute tour</button>.</p>
       </div>
     </section>
 
@@ -950,8 +944,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </nav>
       <div class="d-row">
         <div class="d-track" id="dTrack" role="slider" tabindex="0" aria-label="How far down" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="d-fill" id="dFill"></span></div>
-        <button class="d-pill" id="dTour" type="button" aria-pressed="false">Take the tour</button>
-        <button class="d-sound" id="dSound" type="button" aria-pressed="false">Sound off</button>
       </div>
     </div>
   </main>
@@ -1686,7 +1678,7 @@ function drawAcct(){
   const s=state.session,c=state.credits,free=state.accounts.freePerMonth;
   $("acctBtn").hidden=!!s;$("creditPill").hidden=!s;
   const line=$("freeLine");line.hidden=false;
-  if(!s){line.innerHTML=(dealOn()?`Free to try: ${state.promo.credits} scans when you make a free account, then ${free} a month. No card needed.`:`Free to try: ${free} scans a month with a free account. No card needed.`)+` <button class="textbtn" type="button" data-acct>Sign in</button>`}
+  if(!s){line.hidden=true}
   else if(c){
     $("pillText").textContent=plural(c.total,"scan")+" left";$("creditPill").classList.toggle("out",c.total<=0);
     line.innerHTML=c.total>0?`You have ${plural(c.total,"scan")} left.`:`You’re out of scans. <button class="textbtn" type="button" data-acct>Get more</button>`;

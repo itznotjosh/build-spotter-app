@@ -1,7 +1,7 @@
 // Build Spotter home: inside the shop at night. One continuous camera move through a mechanic's workshop:
 // the bay door and a wheel on the balancer (scan), the workbench where a part is being scanned (point and shoot),
 // the parts wall with every part named in light (results), and the empty lift waiting for your build (plan).
-// Scroll or swipe drives the camera; the one-minute tour does it for you. Sound is made in code and starts off.
+// One swipe moves one station; the camera glides there.
 // Everything is built in code. It only renders while the home view is on screen.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -11,7 +11,6 @@ const home = $("home"), canvas = $("sceneCanvas"), levels = [...document.querySe
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const saveData = !!navigator.connection?.saveData;
 const LEVELS = levels.length;                       // 4
-const TOUR_SECONDS = 60;
 
 function gl2() { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } }
 if (!canvas || !levels.length || !gl2() || saveData) document.body.classList.add("no-gl");
@@ -282,7 +281,7 @@ function start() {
   const pos = new THREE.Vector3(), aim = new THREE.Vector3();
 
   /* ---------------- scroll, tour, timeline, levels index, keys ---------------- */
-  const chrome = $("descentChrome"), bar = $("dTrack"), fill = $("dFill"), tourBtn = $("dTour"), soundBtn = $("dSound");
+  const chrome = $("descentChrome"), bar = $("dTrack"), fill = $("dFill");
   const idxBtns = [...document.querySelectorAll("#dIndex button")];
   let tops = [], sTarget = 0, sNow = 0;
   const measure = () => { if (home.hidden) return; tops = levels.map(l => l.getBoundingClientRect().top + scrollY);   // only on resize, not every scroll
@@ -360,40 +359,13 @@ function start() {
     if (k == null) return; e.preventDefault(); stopTour(); goS(Math.max(0, Math.min(LEVELS - 1, station + Math.sign(k) * (Math.abs(k) > 1 ? 9 : 1)))); });
 
   // the tour: the camera is flown by the clock and the page follows it, so nothing fights
-  let touring = false, tourTimer = 0;
-  const DWELL = TOUR_SECONDS / LEVELS * 1000;
-  function tourNext() { if (!touring) return; if (station >= LEVELS - 1) { stopTour(); return; } goS(station + 1); tourTimer = setTimeout(tourNext, DWELL); }
-  function startTour() { measure(); touring = true; tourBtn.textContent = "Pause"; tourBtn.setAttribute("aria-pressed", "true"); chrome.classList.add("touring");
-    if (station >= LEVELS - 1) goS(0); tourTimer = setTimeout(tourNext, station >= LEVELS - 1 ? DWELL : 2500); }
-  function stopTour() { if (!touring) return; touring = false; clearTimeout(tourTimer);
-    tourBtn.textContent = "Take the tour"; tourBtn.setAttribute("aria-pressed", "false"); chrome.classList.remove("touring"); }
-  tourBtn.addEventListener("click", () => touring ? stopTour() : startTour());
-  $("dTourStart")?.addEventListener("click", startTour);
-  for (const ev of ["wheel", "touchstart"]) addEventListener(ev, e => { if (!e.target.closest?.("#descentChrome")) stopTour(); }, { passive: true });
+  const stopTour = () => {};
   addEventListener("keydown", e => {
     if (home.hidden || e.target.closest?.("input,textarea,select,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^[1-4]$/.test(e.key)) { stopTour(); goS(+e.key - 1); }
-    else if (e.key === "t" || e.key === "T") touring ? stopTour() : startTour();
-    else if (e.key === "m" || e.key === "M") toggleSound();
-    else if (e.key === "Escape") stopTour();
   });
 
-  /* ---------------- sound: a shop at night (light hum, air), off until asked for ---------------- */
-  let ac = null, master = null, soundOn = false;
-  function buildSound() {
-    ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
-    for (const [f, g] of [[60, .05], [120, .03], [180, .012]]) { const o = ac.createOscillator(); o.frequency.value = f; const gg = ac.createGain(); gg.gain.value = g; o.connect(gg).connect(master); o.start(); }
-    const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0, b = 0; i < len; i++) { b = .98 * b + .02 * (Math.random() * 2 - 1); d[i] = b * 5; }
-    const n = ac.createBufferSource(); n.buffer = buf; n.loop = true; const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700;
-    const ng = ac.createGain(); ng.gain.value = .05; n.connect(lp).connect(ng).connect(master); n.start(); }
-  function toggleSound() { if (!ac) buildSound(); soundOn = !soundOn; ac.resume();
-    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(soundOn ? .55 : 0, ac.currentTime, .25);
-    soundBtn.textContent = soundOn ? "Sound on" : "Sound off"; soundBtn.setAttribute("aria-pressed", String(soundOn)); }
-  soundBtn.addEventListener("click", toggleSound);
-  function chime(i) { if (!soundOn) return; const t = ac.currentTime, f = [523, 466, 392, 349][i];
-    for (const [m, v] of [[1, .07], [2.01, .02]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.4); o.connect(g).connect(master); o.start(t); o.stop(t + 1.5); } }
+  const chime = () => {};
 
   /* ---------------- sizing and the frame loop ---------------- */
   function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
@@ -430,6 +402,7 @@ function start() {
     const fv = Math.round(sNow / (LEVELS - 1) * 1000) / 1000;
     if (fv !== lastFill) { lastFill = fv; fill.style.transform = `scaleX(${fv})`; bar.setAttribute("aria-valuenow", Math.round(fv * 100)); }
     chrome.classList.toggle("away", tops.length && scrollY > tops[LEVELS - 1] + innerHeight * .45);
+    chrome.classList.toggle("opening", station === 0);
     if (!window.__bsNoRender) renderer.render(scene, camera);          // __bsNoRender: test hook only
     if (dt > .024) { if (++slow > 45 && dprCap > 1) { dprCap = Math.max(1, dprCap - .25); renderer.setPixelRatio(Math.min(dprCap, devicePixelRatio || 1)); size(); slow = 0; } } else slow = Math.max(0, slow - 1);
     if (moving || glideT < 1) wake();                                     // with reduced motion, draw only when something changes
