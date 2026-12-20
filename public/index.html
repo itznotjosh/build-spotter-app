@@ -764,12 +764,13 @@ body.gl .stage{padding-top:0;overflow:visible}
   background:linear-gradient(180deg,#fff7e8 0%,#f4e3c4 45%,#9c8461 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.05em}
 #home .lvl-in h2 span{display:block}
 #home .lvl-in .row .fine{color:var(--text-3)}
-body.gl #home .lvl{position:relative;height:150svh}
-body.gl #home .lvl:first-of-type{height:150svh}
-body.gl #home .lvl:nth-of-type(4){height:118svh}
-body.gl #home .lvl-in{position:sticky;top:0;min-height:100svh;justify-content:flex-end;
-  padding:84px 0 calc(126px + env(safe-area-inset-bottom,0px));opacity:var(--on,1);transition:opacity .2s linear}
-body.gl #home .lvl:first-of-type .lvl-in{min-height:calc(100svh - 128px);top:0}
+/* one section per swipe: the page snaps to each station and can't skip one */
+html.snap{scroll-snap-type:y mandatory}
+html.snap footer{scroll-snap-align:end}
+body.gl #home .lvl{position:relative;height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
+body.gl #home .lvl:first-of-type{height:calc(100svh - var(--hdr,128px));scroll-margin-top:100vh}   /* its stop is the very top, header included */
+body.gl #home .lvl-in{position:relative;height:100%;min-height:0;justify-content:flex-end;
+  padding:84px 0 calc(126px + env(safe-area-inset-bottom,0px));opacity:var(--on,1);transition:opacity .25s linear}
 body.gl #home .lvl-in .lede{color:#cfc8bc;text-shadow:0 1px 18px rgba(0,0,0,.6)}
 body.gl #home .lvl-in .lede b{color:var(--text)}
 body.gl .after,body.gl.on-home footer{position:relative;background:var(--floor);box-shadow:0 0 0 100vmax var(--floor);clip-path:inset(0 -100vmax)}

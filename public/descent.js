@@ -278,47 +278,104 @@ function start() {
   const STATION_T = [0, 2, 4, 7].map(k => k / (camPts.length - 1));
   const smoother = f => f * f * f * (f * (f * 6 - 15) + 10);          // eases in and out with no jolt
   const tAt = s => { s = Math.max(0, Math.min(LEVELS - 1, s)); const i = Math.min(LEVELS - 2, Math.floor(s)), f = s - i;
-    return STATION_T[i] + (STATION_T[i + 1] - STATION_T[i]) * smoother(f); };
+    return STATION_T[i] + (STATION_T[i + 1] - STATION_T[i]) * f; };
   const pos = new THREE.Vector3(), aim = new THREE.Vector3();
 
   /* ---------------- scroll, tour, timeline, levels index, keys ---------------- */
   const chrome = $("descentChrome"), bar = $("dTrack"), fill = $("dFill"), tourBtn = $("dTour"), soundBtn = $("dSound");
   const idxBtns = [...document.querySelectorAll("#dIndex button")];
   let tops = [], sTarget = 0, sNow = 0;
-  const measure = () => { if (!home.hidden) tops = levels.map(l => l.getBoundingClientRect().top + scrollY); };   // only on resize, not every scroll
+  const measure = () => { if (home.hidden) return; tops = levels.map(l => l.getBoundingClientRect().top + scrollY);   // only on resize, not every scroll
+    document.documentElement.style.setProperty("--hdr", Math.round(tops[0] - (parseFloat(getComputedStyle(levels[0]).scrollMarginTop) ? 0 : 0)) + "px"); };
   const sFromScroll = () => { const y = scrollY, t = tops; if (!t.length || y <= t[0]) return 0;
     for (let i = 0; i < t.length - 1; i++) if (y < t[i + 1]) return i + (y - t[i]) / (t[i + 1] - t[i]); return LEVELS - 1; };
-  const scrollForS = s => { const t = tops, i = Math.min(LEVELS - 2, Math.floor(s)); return s >= LEVELS - 1 ? t[LEVELS - 1] : t[i] + (s - i) * (t[i + 1] - t[i]); };
-  function onScroll() { if (home.hidden || touring) return; sTarget = sFromScroll(); wake(); }
+  const scrollForS = s => { const i = Math.max(0, Math.min(LEVELS - 1, Math.round(s))); return i === 0 ? 0 : tops[i]; };   // each station's snap point
+  const GLIDE = 1.5;                                                   // seconds for one station to the next
+  let glideFrom = 0, glideT = 1, glideStart = 0, station = 0, scrollGoal = null, goalTimer = 0;
+  function aimAt(i) { i = Math.max(0, Math.min(LEVELS - 1, i)); if (i === station) return;
+    glideFrom = sNow; station = i; sTarget = i; glideStart = performance.now(); glideT = reduce.matches ? 1 : 0; wake(); }
+  function onScroll() {
+    if (home.hidden) return;
+    if (scrollGoal != null) { if (Math.abs(scrollY - scrollGoal) < 3) scrollGoal = null; return; }   // our own glide: don't re-aim on the way
+    aimAt(Math.round(sFromScroll()));
+  }
   addEventListener("scroll", onScroll, { passive: true });
   let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { size(); measure(); onScroll(); }); });
   new ResizeObserver(() => { measure(); }).observe(home);
-  const goS = (s, smooth = true) => { measure(); scrollTo({ top: scrollForS(s), behavior: smooth && !reduce.matches ? "smooth" : "auto" }); };
+  const goS = (s, smooth = true) => { measure(); const i = Math.max(0, Math.min(LEVELS - 1, Math.round(s))); aimAt(i);
+    scrollGoal = scrollForS(i); clearTimeout(goalTimer); goalTimer = setTimeout(() => { scrollGoal = null; }, 1600);
+    scrollTo({ top: scrollGoal, behavior: smooth && !reduce.matches ? "smooth" : "auto" }); };
+
+  /* one gesture, one station: a swipe, a wheel flick or a key moves exactly one section, then waits for the move to finish */
+  let lockUntil = 0, lastWheel = 0, wheelAcc = 0;
+  const STEP_LOCK = 1100;
+  const inShop = () => !home.hidden && tops.length && scrollY <= tops[LEVELS - 1] + 4;
+  const freeTarget = t => t?.closest?.("dialog,input,textarea,select,.recent,#descentChrome");
+  function step(dir) {                                        // false = let the page scroll normally (past the last station)
+    const next = station + dir;
+    if (next > LEVELS - 1 || next < 0) return next < 0;
+    stopTour(); goS(next); lockUntil = performance.now() + STEP_LOCK; return true;
+  }
+  addEventListener("wheel", e => {
+    if (home.hidden || e.ctrlKey || freeTarget(e.target)) return;
+    const dir = Math.sign(e.deltaY); if (!dir) return;
+    const now = performance.now();
+    if (inShop() && now < lockUntil) { e.preventDefault(); lockUntil = Math.max(lockUntil, now + 450); lastWheel = now; return; }   // the rest of the same flick (trackpad momentum): ignore it
+    if (!inShop() || (station === LEVELS - 1 && dir > 0)) return;   // on to the footer, or back from it
+    e.preventDefault();
+    if (now - lastWheel > 250) wheelAcc = 0;                  // a new gesture
+    lastWheel = now;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) >= 24) { wheelAcc = 0; step(dir); }
+  }, { passive: false });
+  let ty = null, tx = 0, tNative = false;
+  addEventListener("touchstart", e => { if (home.hidden || freeTarget(e.target) || e.touches.length > 1) { ty = null; return; }
+    ty = e.touches[0].clientY; tx = e.touches[0].clientX; tNative = !inShop(); }, { passive: true });
+  addEventListener("touchmove", e => {
+    if (ty == null || tNative) return;
+    const dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
+    if (Math.abs(dy) < Math.abs(dx)) return;
+    if (station === LEVELS - 1 && dy > 0) { tNative = true; return; }        // past the lift: scroll on to the footer
+    e.preventDefault();
+  }, { passive: false });
+  addEventListener("touchend", e => {
+    if (ty == null) return; const dy = ty - e.changedTouches[0].clientY, native = tNative; ty = null;
+    if (native || Math.abs(dy) < 28 || performance.now() < lockUntil - 500) return;
+    step(Math.sign(dy));
+  }, { passive: true });
+  addEventListener("keydown", e => {
+    if (home.hidden || !inShop() || e.target.closest?.("input,textarea,select,button,[contenteditable],[role=slider]") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const dir = { ArrowDown: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!dir) return;
+    if (station === LEVELS - 1 && dir > 0) return;
+    e.preventDefault(); if (performance.now() >= lockUntil - 400) step(dir);
+  });
   idxBtns.forEach((b, i) => b.addEventListener("click", () => { stopTour(); goS(i); }));
   let dragging = false;
-  const seek = e => { const r = bar.getBoundingClientRect(); goS(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (LEVELS - 1), false); };
+  const seek = e => { const r = bar.getBoundingClientRect(); goS(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (LEVELS - 1)); };
   bar.addEventListener("pointerdown", e => { stopTour(); dragging = true; bar.setPointerCapture(e.pointerId); seek(e); });
   bar.addEventListener("pointermove", e => { if (dragging) seek(e); });
   bar.addEventListener("pointerup", () => { dragging = false; });
   bar.addEventListener("keydown", e => { const k = { ArrowRight: .25, ArrowUp: .25, ArrowLeft: -.25, ArrowDown: -.25, Home: -9, End: 9 }[e.key];
-    if (k == null) return; e.preventDefault(); stopTour(); goS(Math.max(0, Math.min(LEVELS - 1, sTarget + k)), false); });
+    if (k == null) return; e.preventDefault(); stopTour(); goS(Math.max(0, Math.min(LEVELS - 1, station + Math.sign(k) * (Math.abs(k) > 1 ? 9 : 1)))); });
 
   // the tour: the camera is flown by the clock and the page follows it, so nothing fights
-  let touring = false, tourT0 = 0;
-  function startTour() { measure(); const from = sTarget >= LEVELS - 1.02 ? 0 : sTarget;
-    touring = true; tourT0 = performance.now() - from / (LEVELS - 1) * TOUR_SECONDS * 1000;
-    tourBtn.textContent = "Pause"; tourBtn.setAttribute("aria-pressed", "true"); chrome.classList.add("touring"); wake(); }
-  function stopTour() { if (!touring) return; touring = false; sTarget = sFromScroll();
+  let touring = false, tourTimer = 0;
+  const DWELL = TOUR_SECONDS / LEVELS * 1000;
+  function tourNext() { if (!touring) return; if (station >= LEVELS - 1) { stopTour(); return; } goS(station + 1); tourTimer = setTimeout(tourNext, DWELL); }
+  function startTour() { measure(); touring = true; tourBtn.textContent = "Pause"; tourBtn.setAttribute("aria-pressed", "true"); chrome.classList.add("touring");
+    if (station >= LEVELS - 1) goS(0); tourTimer = setTimeout(tourNext, station >= LEVELS - 1 ? DWELL : 2500); }
+  function stopTour() { if (!touring) return; touring = false; clearTimeout(tourTimer);
     tourBtn.textContent = "Take the tour"; tourBtn.setAttribute("aria-pressed", "false"); chrome.classList.remove("touring"); }
   tourBtn.addEventListener("click", () => touring ? stopTour() : startTour());
   $("dTourStart")?.addEventListener("click", startTour);
-  for (const ev of ["wheel", "touchstart"]) addEventListener(ev, () => stopTour(), { passive: true });
+  for (const ev of ["wheel", "touchstart"]) addEventListener(ev, e => { if (!e.target.closest?.("#descentChrome")) stopTour(); }, { passive: true });
   addEventListener("keydown", e => {
     if (home.hidden || e.target.closest?.("input,textarea,select,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^[1-4]$/.test(e.key)) { stopTour(); goS(+e.key - 1); }
     else if (e.key === "t" || e.key === "T") touring ? stopTour() : startTour();
     else if (e.key === "m" || e.key === "M") toggleSound();
-    else if (["Escape", "ArrowDown", "PageDown", "ArrowUp", "PageUp", " "].includes(e.key)) stopTour();
+    else if (e.key === "Escape") stopTour();
   });
 
   /* ---------------- sound: a shop at night (light hum, air), off until asked for ---------------- */
@@ -353,14 +410,8 @@ function start() {
     const dt = last ? Math.max(0, Math.min(.05, (now - last) / 1000)) : 1 / 60; last = now;
     const moving = !reduce.matches;
     if (moving) clock += dt;
-    if (touring) {
-      const u = (now - tourT0) / (TOUR_SECONDS * 1000);
-      if (u >= 1) { sTarget = LEVELS - 1; scrollTo({ top: scrollForS(LEVELS - 1) }); stopTour(); }
-      else { sTarget = reduce.matches ? Math.min(LEVELS - 1, Math.floor(u * LEVELS)) : u * (LEVELS - 1); scrollTo({ top: scrollForS(sTarget) }); }
-    }
-    // follow the scroll with a soft, frame-rate independent ease
-    sNow = reduce.matches ? sTarget : sNow + (sTarget - sNow) * (1 - Math.exp(-dt * (touring ? 20 : 6.5)));
-    if (Math.abs(sTarget - sNow) < 1e-4) sNow = sTarget;
+    if (glideT < 1) { glideT = Math.min(1, (performance.now() - glideStart) / (GLIDE * 1000)); sNow = glideFrom + (sTarget - glideFrom) * smoother(glideT); }
+    else sNow = sTarget;
     const t = tAt(sNow);
     camCurve.getPoint(t, pos); aimCurve.getPoint(t, aim);
     if (moving && !phone) { pointerNow.lerp(pointer, 1 - Math.exp(-dt * 3)); pos.x += pointerNow.x * .25; pos.y -= pointerNow.y * .15; }
@@ -379,17 +430,20 @@ function start() {
     const fv = Math.round(sNow / (LEVELS - 1) * 1000) / 1000;
     if (fv !== lastFill) { lastFill = fv; fill.style.transform = `scaleX(${fv})`; bar.setAttribute("aria-valuenow", Math.round(fv * 100)); }
     chrome.classList.toggle("away", tops.length && scrollY > tops[LEVELS - 1] + innerHeight * .45);
-    renderer.render(scene, camera);
+    if (!window.__bsNoRender) renderer.render(scene, camera);          // __bsNoRender: test hook only
     if (dt > .024) { if (++slow > 45 && dprCap > 1) { dprCap = Math.max(1, dprCap - .25); renderer.setPixelRatio(Math.min(dprCap, devicePixelRatio || 1)); size(); slow = 0; } } else slow = Math.max(0, slow - 1);
-    if (moving || touring || sNow !== sTarget) wake();                    // with reduced motion, draw only when something changes
+    if (moving || glideT < 1) wake();                                     // with reduced motion, draw only when something changes
   }
   function wake() { if (!raf && !home.hidden) raf = requestAnimationFrame(frame); }
-  addEventListener("bs:view", e => { if (e.detail === "home") { size(); measure(); sTarget = sNow = sFromScroll(); last = 0; wake(); } else stopTour(); });
+  const snap = on => document.documentElement.classList.toggle("snap", on);
+  addEventListener("bs:view", e => { if (e.detail === "home") { snap(true); size(); measure(); station = Math.round(sFromScroll()); sTarget = sNow = station; glideT = 1; last = 0; wake(); }
+    else { stopTour(); snap(false); } });
+  if (!home.hidden) snap(true);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; wake(); } });
   reduce.addEventListener?.("change", wake);
-  document.fonts?.ready?.then(() => { measure(); onScroll();
+  document.fonts?.ready?.then(() => { measure();
     labels.forEach(o => { const n = label(o.lines); o.s.material.map.dispose(); o.s.material.map = n.material.map; o.s.material.needsUpdate = true; }); labels.length = PARTS.length; });
 
-  sTarget = sNow = sFromScroll(); wake();
-  window.__bsDescent = { setS: s => { sTarget = sNow = s; wake(); } };
+  station = Math.round(sFromScroll()); sTarget = sNow = station; wake();
+  window.__bsDescent = { setS: s => { glideT = 1; sTarget = sNow = s; station = Math.round(s); wake(); }, get state() { return { station, sNow, glideT }; } };
 }
