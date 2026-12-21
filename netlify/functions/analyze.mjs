@@ -12,6 +12,7 @@
 //   needs a signed-in account and costs 1 credit (free monthly scans first, then paid credits).
 
 import { garageOn, COST as GARAGE_COST } from "../lib/garage.mjs";
+import { playOn } from "../lib/play.mjs";
 import { accountsOn, paymentsOn, SB_URL, SB_ANON, FREE, packs, CURRENCY, getUser, spend, refund, shape, promoPublic, grantSignupBonus, GUIDE_MAX } from "../lib/accounts.mjs";
 
 const CATS = ["Wheels","Tires","Suspension","Brakes","Aero & Body","Lighting","Exhaust","Engine","Interior","Other"];
@@ -93,6 +94,7 @@ export default async (req) => {
     promo: accounts ? promoPublic() : null,
     guide: { replies: accounts ? GUIDE_MAX() : null },
     garage: garageOn() ? { start: accounts ? GARAGE_COST.start() : 0, update: accounts ? GARAGE_COST.update() : 0 } : null,
+    play: accounts && playOn() ? { packs: packs().map(p => ({ id: p.id, credits: p.credits, tag: p.tag || "" })) } : null,
     payments: accounts && paymentsOn() ? { currency: CURRENCY(), packs: packs().map(p => ({ id: p.id, credits: p.credits, cents: p.cents, tag: p.tag || "" })) } : null,
   });
   if (req.method !== "POST") return json(405, { code: "api", message: "Method not allowed" });

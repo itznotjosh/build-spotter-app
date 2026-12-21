@@ -742,6 +742,17 @@ footer{border-top-color:var(--rule)}
   #home .cta{max-width:380px}
 }
 @media (prefers-reduced-motion:reduce){.tube,.cone,.photo.scanning::after{animation:none}}
+/* reporting AI answers, and deleting an account */
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reportbtn{padding:2px 0;font-size:12.5px;color:var(--text-3);text-decoration-color:rgba(255,236,210,.18)}
+.report-line{margin-top:18px}
+#gOnWrap .reportbtn{align-self:flex-start}
+.danger-link{align-self:flex-start;color:var(--text-3);font-size:13px}
+.delbox{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:8px;background:var(--floor);box-shadow:inset 3px 0 0 var(--bad);font-size:14.5px;line-height:1.5}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#1a0803;font-weight:750}
+#repReasons .chip[aria-pressed="true"]{background:var(--lamp);border-color:var(--lamp);color:var(--lamp-ink)}
+/* inside the Play Store app (test phase): nothing to buy, no outside payment links */
+body.in-app:not(.play) #buyWrap,body.in-app #deal,body.in-app #donateLine{display:none!important}
 
 /* ======================================================================
    HOME: INSIDE THE SHOP. A fixed 3D scene (descent.js) under four passages of text.
@@ -772,6 +783,11 @@ body.gl #home .lvl:first-of-type{height:calc(100svh - var(--hdr,128px));scroll-m
 body.gl #home .lvl:first-of-type .lvl-in{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}   /* its stop is the very top, header included */
 body.gl #home .lvl-in{position:relative;height:100%;min-height:0;justify-content:flex-end;
   padding:84px 0 calc(104px + env(safe-area-inset-bottom,0px));opacity:var(--on,1);transition:opacity .25s linear}
+/* never let a passage climb over the header on short or narrow phones: pin it to the bottom, and let it run down if it's tall */
+body.gl #home .lvl-in{justify-content:flex-start}
+body.gl #home .lvl-in>:first-child{margin-top:auto}
+#home .hero h1{font-size:min(20.5vw,150px)}
+#home .hero h1 span{white-space:nowrap}
 body.gl #home .lvl-in .lede{color:#cfc8bc;text-shadow:0 1px 18px rgba(0,0,0,.6)}
 body.gl #home .lvl-in .lede b{color:var(--text)}
 body.gl .after,body.gl.on-home footer{position:relative;background:var(--floor);box-shadow:0 0 0 100vmax var(--floor);clip-path:inset(0 -100vmax)}
@@ -1121,6 +1137,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <p class="gerr" id="gMsg"></p>
               <button class="btn light" type="button" id="gOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5.2 5.2l-8.6 8.6a2.1 2.1 0 0 1-3-3l8.6-8.6a4 4 0 0 1-2.2-2.2z"/><path d="M14.7 6.3 17 4a4 4 0 0 1 3 3l-2.3 2.3"/></svg>Open garage</button>
               <label class="gauto"><input type="checkbox" id="gAuto" checked>Update the 3D car when I add or remove parts</label>
+              <button class="textbtn reportbtn" type="button" data-report="garage">Report this 3D version</button>
             </div>
           </section>
         </aside>
@@ -1223,7 +1240,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <span class="who" id="acctEmail"></span>
         <button class="textbtn" type="button" id="signoutBtn">Sign out</button>
       </div>
+      <button class="textbtn danger-link" type="button" id="delOpen">Delete my account</button>
+      <div class="delbox" id="delBox" hidden>
+        <p><b>Delete your account?</b> This removes your sign-in, your scan balance (including any scans you bought), your scan history and your 3D garage files. It can&rsquo;t be undone.</p>
+        <p class="note">Builds and recent scans saved on this device stay until you clear them.</p>
+        <div class="row"><button class="btn small danger" type="button" id="delGo">Delete account</button><button class="textbtn" type="button" id="delCancel">Keep my account</button></div>
+      </div>
     </div>
+  </div>
+</dialog>
+
+<!-- Report an AI answer (Google Play's AI-generated content policy: report without leaving the app) -->
+<dialog class="sheet" id="reportDlg" aria-labelledby="repTitle" tabindex="-1">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2 id="repTitle">Report this answer</h2>
+      <button class="x" id="repClose" type="button" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg>
+      </button>
+    </div>
+    <form id="repForm">
+      <p class="note">What&rsquo;s wrong with it? The answer is sent along with your report so we can look into it.</p>
+      <div class="chips" id="repReasons" role="radiogroup" aria-label="Reason">
+        <button type="button" class="chip" role="radio" aria-checked="false" aria-pressed="false" data-r="offensive">Offensive</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" aria-pressed="false" data-r="wrong">Wrong or misleading</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" aria-pressed="false" data-r="unsafe">Unsafe advice</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" aria-pressed="false" data-r="other">Something else</button>
+      </div>
+      <label class="f">Anything to add <span class="opt">(optional)</span><textarea id="repNote" rows="3" maxlength="1000"></textarea></label>
+      <button class="btn primary" type="submit" id="repSend">Send report</button>
+      <p class="msg" id="repMsg" role="status" hidden></p>
+    </form>
   </div>
 </dialog>
 
@@ -1238,6 +1285,11 @@ const PROVIDERS={
   gemini:{model:"gemini-3.6-flash",key:"https://aistudio.google.com/apikey"}
 };
 const $=id=>document.getElementById(id);
+/* Opened from the Play Store app? Its launcher opens /?source=twa. Kept for this visit only (sessionStorage),
+   so the same phone's Chrome browser still sees the full website. */
+const IN_APP=(()=>{try{if(new URLSearchParams(location.search).get("source")==="twa"||document.referrer.startsWith("android-app://"))sessionStorage.setItem("spotter-app","android");
+  return sessionStorage.getItem("spotter-app")==="android"}catch{return false}})();
+if(IN_APP)document.body.classList.add("in-app");
 const state={pending:new Map(),live:new Map(),liveText:new Map(),mode:"pending",sample:null,img:null,thumb:null,current:null,override:"",editing:false,ctl:null,focus:new Set(),authMode:"signup"};
 
 /* The example on the home page: a real photo (example.jpg) and the scan it produced. */
@@ -1366,7 +1418,8 @@ function resultHTML(r,live){
         <p class="why">${dots(p.confidence)}<b>${CONF[confKey(p.confidence)]}.</b> ${esc(p.evidence||"")}</p>
         ${p.alternatives&&p.alternatives.filter(Boolean).length?`<p class="alts">Could also be ${p.alternatives.filter(Boolean).map(a=>`<em>${esc(a)}</em>`).join(", ")}</p>`:""}
         <div class="plinks">${partLinks(p,v)}</div></article>`).join("")}</section>`).join("")}
-    ${r.photo_tips?`<p class="tip"><b>For a better result:</b> ${esc(r.photo_tips)}</p>`:""}`;
+    ${r.photo_tips?`<p class="tip"><b>For a better result:</b> ${esc(r.photo_tips)}</p>`:""}
+    ${live?`<p class="report-line"><button class="textbtn reportbtn" type="button" data-report="scan">Report this result</button></p>`:""}`;
 }
 function nameForm(name,subj){
   const parts=subj==="parts";
@@ -1498,7 +1551,7 @@ const ERR={not_granted:"Claude access wasn’t allowed for this page, so it can�
   bad_code:"That access code didn’t work. Check it and try again.",server_key:"The app’s server isn’t set up yet: its API key is missing or invalid.",
   too_large:"That photo is too large to send. Try a different one.",bad_key:"That API key was rejected. Check it in AI settings.",
   network:"Couldn’t reach the AI service. Check your connection and try again.",
-  signin:"Sign in to scan this photo. A free account gets free scans every month.",no_credits:"You’re out of scans. Get more to keep going, or wait for next month’s free ones.",
+  signin:"Sign in to scan this photo. A free account gets free scans every month.",get no_credits(){return IN_APP&&!state.playPacks?"You’re out of scans for this month. Your free scans refill on the 1st.":"You’re out of scans. Get more to keep going, or wait for next month’s free ones."},
   accounts_down:"Accounts are having a problem right now. Try again in a minute.",payments_down:"Checkout couldn’t start. Try again in a minute."};
 
 async function askClaude(prompt,signal,onText){
@@ -1650,6 +1703,51 @@ async function startAccounts(cfg){
   const {data}=await state.sb.auth.getSession();state.session=data.session;state.authReady=true;drawAcct();
   await refreshCredits();
   await handleReturn();
+  initPlay();
+}
+// Inside the Android app, scan packs are sold through Google Play Billing (the Digital Goods API the app provides).
+// Prices shown are Google Play's own, in the buyer's currency. The server checks every purchase with Google before adding scans.
+const PLAY_METHOD="https://play.google.com/billing";
+async function initPlay(){
+  if(!IN_APP||!state.play||!("getDigitalGoodsService" in window))return;
+  try{
+    const svc=state.playSvc=await window.getDigitalGoodsService(PLAY_METHOD);
+    if(!svc)return;
+    const items=await svc.getDetails(state.play.packs.map(p=>p.id));
+    const fmt=(v,c)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c}).format(v)}catch{return `${c} ${(+v).toFixed(2)}`}};
+    const list=state.play.packs.map(p=>{const it=items.find(i=>i.itemId===p.id);if(!it)return null;
+      const v=+it.price.value,c=it.price.currency;return{...p,price:fmt(v,c),each:fmt(Math.round(v/p.credits*1000)/1000,c)}}).filter(Boolean);
+    if(!list.length)return;
+    state.playPacks=list;document.body.classList.add("play");$("packs").innerHTML="";drawAcct();
+    finishPlayPurchases();
+  }catch(e){console.warn("play billing",e)}
+}
+// Purchases that were paid but never reached the server (app closed, no signal): finish them now.
+async function finishPlayPurchases(){
+  if(!state.playSvc||!state.session)return;
+  try{for(const p of await state.playSvc.listPurchases()){
+    try{const j=await api("/api/play-purchase",{method:"POST",body:JSON.stringify({product:p.itemId,token:p.purchaseToken})});
+      setCredits(j.credits);if(j.added>0)acctMsg(`${j.added} scans added. Thanks!`)}catch{}
+  }}catch{}
+}
+async function playBuy(id){
+  const btns=document.querySelectorAll(".pack");btns.forEach(x=>x.disabled=true);acctMsg("Opening Google Play…");
+  let resp;
+  try{
+    const req=new PaymentRequest([{supportedMethods:PLAY_METHOD,data:{sku:id}}],{total:{label:"Total",amount:{currency:"USD",value:"0"}}});
+    resp=await req.show();
+  }catch(e){acctMsg(e?.name==="AbortError"?"Purchase cancelled. You weren’t charged.":"Google Play couldn’t open the purchase. Try again.",e?.name!=="AbortError");btns.forEach(x=>x.disabled=false);return}
+  acctMsg("Adding your scans…");
+  try{
+    const j=await api("/api/play-purchase",{method:"POST",body:JSON.stringify({product:id,token:resp.details.purchaseToken})});
+    await resp.complete("success").catch(()=>{});
+    setCredits(j.credits);
+    acctMsg(j.pending?"Your payment is pending. Your scans are added as soon as Google Play confirms it.":`${j.added} scans added. Thanks!`);
+  }catch(err){
+    await resp.complete("fail").catch(()=>{});
+    acctMsg("You paid, but the scans didn’t reach your account yet. They’re added automatically the next time you open the app.",true);
+  }
+  btns.forEach(x=>x.disabled=false);
 }
 async function api(path,opt={}){
   const res=await fetch(path,{...opt,headers:{"content-type":"application/json",...authHeader(),...(opt.headers||{})}});
@@ -1659,6 +1757,7 @@ async function api(path,opt={}){
 }
 async function refreshCredits(){
   if(!state.session){state.credits=null;drawAcct();return}
+  if(state.playSvc)finishPlayPurchases();
   try{const j=await api("/api/credits");setCredits(j.credits);
     if(j.bonus>0){const m=`Welcome. ${j.bonus} Black Friday scans are in your balance.`;if($("acctPanel").open)acctMsg(m);else{$("freeLine").hidden=false;$("freeLine").textContent=m}}}catch{}
 }
@@ -1681,7 +1780,7 @@ function drawAcct(){
   if(!s){line.hidden=true}
   else if(c){
     $("pillText").textContent=plural(c.total,"scan")+" left";$("creditPill").classList.toggle("out",c.total<=0);
-    line.innerHTML=c.total>0?`You have ${plural(c.total,"scan")} left.`:`You’re out of scans. <button class="textbtn" type="button" data-acct>Get more</button>`;
+    line.innerHTML=c.total>0?`You have ${plural(c.total,"scan")} left.`:IN_APP&&!state.playPacks?`You’re out of scans. Your free scans refill on ${nextMonth()}.`:`You’re out of scans. <button class="textbtn" type="button" data-acct>Get more</button>`;
   }else{$("pillText").textContent="Account";line.hidden=true}
   if(s){
     $("acctEmail").textContent=s.user?.email||"Signed in";
@@ -1690,11 +1789,12 @@ function drawAcct(){
     $("balSplit").textContent=c?`${c.free} free this month, ${c.paid} that never expire`:"";
     $("balRefill").textContent=`Your free scans go back up to ${free} on ${nextMonth()}.`;
   }
-  $("buyWrap").hidden=!state.payments;
+  const shop=IN_APP?state.playPacks:state.payments?.packs;
+  $("buyWrap").hidden=!shop;
   if(!dealOn()&&state.accounts)$("freeNote").textContent=`${free} free scans every month. No card needed.`;
   drawDeal();
-  if(state.payments&&!$("packs").childElementCount){
-    $("packs").innerHTML=state.payments.packs.map(p=>`<button class="pack" type="button" data-pack="${esc(p.id)}"><span class="n">${p.credits} scans${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</span><span class="p">${money(p.cents)}</span><span class="each">${money(Math.round(p.cents/p.credits*10)/10)} a scan</span></button>`).join("");
+  if(shop&&!$("packs").childElementCount){
+    $("packs").innerHTML=shop.map(p=>`<button class="pack" type="button" data-pack="${esc(p.id)}"><span class="n">${p.credits} scans${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</span><span class="p">${esc(p.price||money(p.cents))}</span><span class="each">${esc(p.each||money(Math.round(p.cents/p.credits*10)/10))} a scan</span></button>`).join("");
   }
   if($("acctPanel").open&&state.view!=="reset")showView(s?"account":"signin");
 }
@@ -1763,9 +1863,19 @@ $("resetForm").addEventListener("submit",async e=>{e.preventDefault();const p=$(
   const {error}=await state.sb.auth.updateUser({password:p});
   if(error){acctMsg(error.message,true);return}
   state.view=null;showView("account");acctMsg("Password saved. You’re signed in.")});
+/* deleting the account (Google Play requires it in the app) */
+$("delOpen").onclick=()=>{$("delBox").hidden=false;$("delOpen").hidden=true;$("delGo").focus()};
+$("delCancel").onclick=()=>{$("delBox").hidden=true;$("delOpen").hidden=false};
+$("delGo").onclick=()=>busyBtn($("delGo"),async()=>{
+  acctMsg("Deleting your account…");
+  try{await api("/api/account",{method:"DELETE"})}catch(e){acctMsg("Your account couldn’t be deleted just now. Try again, or email joshua.math.george@gmail.com and we’ll do it for you.",true);return}
+  try{await state.sb.auth.signOut()}catch{}
+  state.session=null;state.credits=null;$("delBox").hidden=true;$("delOpen").hidden=false;state.authMode="signup";showView("signin");drawAcct();
+  acctMsg("Your account has been deleted. Thanks for trying Build Spotter.")});
 $("signoutBtn").onclick=async()=>{await state.sb.auth.signOut();state.session=null;state.credits=null;acctMsg("");state.authMode="signin";showView("signin");drawAcct()};
 $("packs").addEventListener("click",async e=>{const b=e.target.closest(".pack");if(!b)return;
   if(!state.session){openAcct("signin","Sign in first, then choose a pack.");return}
+  if(IN_APP&&state.playPacks){playBuy(b.dataset.pack);return}
   document.querySelectorAll(".pack").forEach(x=>x.disabled=true);acctMsg("Opening secure checkout…");
   try{const j=await api("/api/checkout",{method:"POST",body:JSON.stringify({pack:b.dataset.pack})});location.href=j.url}
   catch(err){acctMsg(err.message||ERR[err.code]||ERR.payments_down,true);document.querySelectorAll(".pack").forEach(x=>x.disabled=false)}});
@@ -1784,6 +1894,30 @@ async function handleReturn(){
   }
   acctMsg("Payment received. Your scans can take a minute to show up. Reload the page if they don’t.");
 }
+
+/* ---------- reporting an AI answer ---------- */
+let repCtx=null;
+function reportContent(kind,el){
+  if(kind==="scan")return JSON.stringify(state.current||{});
+  if(kind==="guide"){const m=state.build?.msgs?.[+el.dataset.i];return JSON.stringify({car:state.build?.car,reply:m?.d||null})}
+  const g=state.build?.garage,v=g?.versions?.find(x=>x.id===g.sel);return JSON.stringify({car:state.build?.car,version:v?{n:v.n,label:v.label,part:v.part,url:v.url,views:v.views}:null});
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".reportbtn");if(!b)return;
+  repCtx={where:b.dataset.report,content:reportContent(b.dataset.report,b)};
+  document.querySelectorAll("#repReasons .chip").forEach(c=>{c.setAttribute("aria-pressed","false");c.setAttribute("aria-checked","false")});
+  $("repNote").value="";$("repMsg").hidden=true;$("repSend").disabled=false;$("reportDlg").showModal()});
+$("repReasons").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;
+  document.querySelectorAll("#repReasons .chip").forEach(x=>{const on=x===c;x.setAttribute("aria-pressed",on);x.setAttribute("aria-checked",on)})});
+$("repClose").onclick=()=>$("reportDlg").close();
+$("reportDlg").addEventListener("click",e=>{if(e.target===$("reportDlg"))$("reportDlg").close()});
+$("repForm").addEventListener("submit",async e=>{e.preventDefault();if(!repCtx)return;
+  const r=document.querySelector('#repReasons .chip[aria-pressed="true"]')?.dataset.r;const m=$("repMsg");
+  if(!r){m.hidden=false;m.className="msg err";m.textContent="Pick what’s wrong with it first.";return}
+  $("repSend").disabled=true;m.hidden=false;m.className="msg";m.textContent="Sending…";
+  try{const res=await fetch("/api/report",{method:"POST",headers:{"content-type":"application/json",...authHeader()},
+      body:JSON.stringify({...repCtx,reason:r,note:$("repNote").value.trim(),app:IN_APP?"android":"web"})});
+    if(!res.ok)throw 0;m.textContent="Thanks. Your report was sent, and we’ll use it to improve the answers.";setTimeout(()=>{if($("reportDlg").open)$("reportDlg").close()},1800)}
+  catch{m.className="msg err";m.textContent="The report didn’t go through. Try again in a moment.";$("repSend").disabled=false}});
 
 /* ---------- Black Friday sign-up deal (set on the server: SIGNUP_BONUS, SIGNUP_BONUS_ENDS) ---------- */
 let dealTimer=null;
@@ -1979,7 +2113,7 @@ function aiHTML(d,i,last){
     .sort((a,b)=>CATS.indexOf(CATS.includes(a[0].category)?a[0].category:"Other")-CATS.indexOf(CATS.includes(b[0].category)?b[0].category:"Other"));
   const qs=(Array.isArray(d.questions)?d.questions:[]).filter(q=>q&&q.q);
   const steps=(Array.isArray(d.steps)?d.steps:[]).filter(Boolean), warns=(Array.isArray(d.warnings)?d.warnings:[]).filter(Boolean);
-  return `<div class="ai"><span class="ai-who">Build guide</span>
+  return `<div class="ai"><div class="ai-head"><span class="ai-who">Build guide</span><button class="textbtn reportbtn" type="button" data-report="guide" data-i="${i}">Report</button></div>
     ${d.reply?`<div class="say">${sayHTML(d.reply)}</div>`:""}
     ${qs.length?`<div class="ask${last?"":" answered"}" data-i="${i}">${qs.map((q,k)=>`<div class="ask-q"><p>${esc(q.q)}</p>
       ${last&&Array.isArray(q.options)&&q.options.filter(Boolean).length?`<div class="chips">${q.options.filter(Boolean).slice(0,6).map(o=>`<button type="button" class="chip" data-q="${k}" data-a="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}</div>`).join("")}
@@ -2466,7 +2600,7 @@ drawRecent();
     if(j?.ok){
       state.mode="server";state.needsCode=!!j.needsCode;
       state.guideReplies=j.guide?.replies||null;state.garage=j.garage||null;
-      if(j.accounts){state.payments=j.payments;state.promo=j.promo||null;await startAccounts(j.accounts)}
+      if(j.accounts){state.payments=j.payments;state.play=j.play||null;state.promo=j.promo||null;await startAccounts(j.accounts)}
       if(state.needsCode&&!store.get("spotter-code",""))$("accessForm").hidden=false;
       if(needsScan())analyze();
       return;

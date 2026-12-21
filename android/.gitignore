@@ -1,0 +1,11 @@
+# never commit the signing key or build output
+*.jks
+*.keystore
+keystore.properties
+build/
+app/build/
+app/release/
+.gradle/
+local.properties
+.idea/
+*.iml

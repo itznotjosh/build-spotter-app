@@ -4,3 +4,10 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Android app (Google Play): the file that links the app to this site must be served as JSON.
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Access-Control-Allow-Origin = "*"

@@ -1,0 +1,52 @@
+{
+  "packageId": "com.buildspotter.app",
+  "host": "build-spotter.netlify.app",
+  "name": "Build Spotter",
+  "launcherName": "Build Spotter",
+  "display": "standalone",
+  "themeColor": "#0A0908",
+  "themeColorDark": "#0A0908",
+  "navigationColor": "#0A0908",
+  "navigationColorDark": "#0A0908",
+  "navigationDividerColor": "#0A0908",
+  "navigationDividerColorDark": "#0A0908",
+  "backgroundColor": "#0A0908",
+  "enableNotifications": false,
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://build-spotter.netlify.app/icon-512.png",
+  "maskableIconUrl": "https://build-spotter.netlify.app/icon-maskable-512.png",
+  "monochromeIconUrl": "https://build-spotter.netlify.app/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android-upload-key.jks",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-core",
+  "webManifestUrl": "https://build-spotter.netlify.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://build-spotter.netlify.app/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

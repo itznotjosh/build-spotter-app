@@ -230,3 +230,23 @@ grant all on public.garage_jobs to service_role;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('garage', 'garage', true, 52428800, array['model/gltf-binary', 'application/octet-stream', 'image/png', 'image/jpeg', 'image/webp'])
 on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- ---------- Reports about AI answers (Google Play's AI-generated content policy) ----------
+-- People can flag a scan result, a build guide reply or a 3D version from inside the app. Only the server writes here.
+-- Review them in Supabase → Table Editor → ai_reports.
+create table if not exists public.ai_reports (
+  id            bigserial primary key,
+  user_id       uuid references auth.users(id) on delete set null,
+  where_in_app  text not null,            -- scan | guide | garage
+  reason        text not null,            -- offensive | wrong | unsafe | other
+  note          text,
+  content       text,                     -- the answer that was reported
+  app           text,                     -- "android" when sent from the Play Store app, otherwise "web"
+  user_agent    text,
+  created_at    timestamptz not null default now()
+);
+create index if not exists ai_reports_time on public.ai_reports (created_at desc);
+alter table public.ai_reports enable row level security;
+revoke all on public.ai_reports from anon, authenticated;
+grant all on public.ai_reports to service_role;
+grant usage, select on sequence public.ai_reports_id_seq to service_role;

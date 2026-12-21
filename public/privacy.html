@@ -54,7 +54,7 @@ footer a{color:var(--text-2)}
   <header class="top"><a class="brand" href="./">Build Spotter</a></header>
   <main class="doc">
     <h1>Privacy Policy</h1>
-    <p class="when">Effective November 22, 2026 · Updated November 22, 2026 to add Google Analytics</p>
+    <p class="when">Effective November 22, 2026 · Updated December 20, 2026 to add in-app account deletion and reporting</p>
     <p><b>Build Spotter</b> is a web app that identifies cars and car parts from photos and helps people plan modifications for their own car with an AI build guide. It is run by Joshua George, an independent developer in Walpole, Massachusetts, USA ("we", "us"). This policy explains what information we collect, how we use it, who we share it with, how long we keep it, and how you can delete it. It applies to the app at this website and every page on it.</p>
     <nav class="toc" aria-label="On this page">
       <a href="#collect">What we collect</a><a href="#google">Google sign-in</a><a href="#use">How we use it</a><a href="#analytics">Analytics and cookies</a><a href="#share">Who we share it with</a><a href="#keep">How long we keep it</a><a href="#delete">Deleting your data</a><a href="#security">Security</a><a href="#children">Children</a><a href="#contact">Contact</a>
@@ -72,7 +72,8 @@ footer a{color:var(--text-2)}
         <tr><td><b>3D garage photos, drawings and models</b></td><td>Only if you turn on the 3D garage</td><td>To make and show 3D models of your car</td></tr>
         <tr><td><b>Scan balance and history</b></td><td>As you use and buy scans</td><td>To track free and bought scans and refund failed ones</td></tr>
         <tr><td><b>Usage data</b> (pages viewed, buttons used, device and browser type, approximate location from your IP address)</td><td>When you visit the site</td><td>To see how many people use Build Spotter and which features they use, through Google Analytics</td></tr>
-        <tr><td><b>Payment record</b></td><td>When you buy a scan pack</td><td>To add the scans you paid for. Card details go to Stripe, never to us</td></tr>
+        <tr><td><b>Reports you send</b></td><td>When you report a scan result, build guide reply or 3D version</td><td>To review and improve the AI's answers. Includes the reported answer and your note</td></tr>
+        <tr><td><b>Payment record</b></td><td>When you buy a scan pack</td><td>To add the scans you paid for. Card details go to Stripe (on the website) or Google Play (in the Android app), never to us</td></tr>
       </tbody>
     </table>
     <p>Your recent scans and your builds are saved in your own browser, on your device, so you can reopen them. They are not sent to us for storage, and clearing your browser data removes them.</p>
@@ -112,7 +113,8 @@ footer a{color:var(--text-2)}
       <li><b>Netlify</b>: hosts the website and the server functions that handle scans.</li>
       <li><b>An AI provider (Anthropic)</b>: receives each photo you scan and your Creative mode messages, so it can identify parts and reply. It does not receive your email, name or Google data.</li>
       <li><b>Meshy</b>: only if you use the 3D garage. It receives the car photos you choose and your car's details to draw your car and build 3D models, and keeps its copies for up to 3 days.</li>
-      <li><b>Stripe</b>: processes payments for scan packs.</li>
+      <li><b>Stripe</b>: processes payments for scan packs on the website.</li>
+      <li><b>Google Play</b>: processes payments for scan packs in the Android app. We receive the order number to add your scans.</li>
       <li><b>Google Analytics</b>: receives usage data about visits (see <a href="#analytics">Analytics and cookies</a>). It does not receive your Google sign-in details, photos or messages.</li>
     </ul>
     <p>We do not sell your information, share it for advertising, or give it to data brokers. We may disclose information if required by law.</p>
@@ -126,8 +128,10 @@ footer a{color:var(--text-2)}
       <li><b>Analytics data</b>: kept by Google Analytics for 14 months, then deleted automatically.</li>
     </ul>
 
-    <h2 id="delete">7. Deleting your data</h2>
-    <p>Email <a href="mailto:joshua.math.george@gmail.com?subject=Delete%20my%20Build%20Spotter%20account">joshua.math.george@gmail.com</a> from the address on your account and ask us to delete it. We will delete your account, your Google sign-in details, your scan history and your 3D garage files within 30 days and confirm by email. Unused bought scans are lost when an account is deleted. Builds and recent scans saved in your browser are removed by clearing your browser's site data.</p>
+    <h2 id="delete">7. Deleting your account and data</h2>
+    <p><b>In the app or on this website:</b> sign in, tap your scan balance at the top right, then <b>Delete my account</b> and confirm. Your account is deleted straight away, together with your Google sign-in details, your scan balance (including any scans you bought, which are lost), your scan and purchase history in our database, your Creative mode sessions, your 3D garage files and any reports you sent.</p>
+    <p><b>By email:</b> if you can&rsquo;t sign in, email <a href="mailto:joshua.math.george@gmail.com?subject=Delete%20my%20Build%20Spotter%20account">joshua.math.george@gmail.com</a> from the address on your account and ask us to delete it. We&rsquo;ll do it within 30 days and confirm by email.</p>
+    <p>Stripe and Google Play keep their own records of past payments, as the law requires for tax and refunds. Builds and recent scans saved on your device are removed by clearing the app&rsquo;s or your browser&rsquo;s site data.</p>
 
     <h2 id="security">8. Security</h2>
     <p>All traffic to Build Spotter uses HTTPS. Passwords are stored hashed, the server keys that can read account data are kept only on the server, and card details never reach us. No system is perfectly secure, but we take reasonable steps to protect your information.</p>
